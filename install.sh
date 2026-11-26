@@ -19,7 +19,7 @@ fi
 export PATH="$HOME/.local/bin:$PATH"
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STOW_PACKAGES=(i3 polybar rofi alacritty picom wallust gtk zsh nvim wallpaper claude codewhale autostart bin fonts fontconfig volumeicon applications xfce)
-ENGRAM_VERSION=3.6.0
+ENGRAM_VERSION=3.7.2
 CODEWHALE_VERSION=0.10.2
 NOTION_ELECTRON_VERSION=2.5.0
 # No checksum file in its releases: pinned hash of Notion_Electron-$NOTION_ELECTRON_VERSION-x86_64.rpm
