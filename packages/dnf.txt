@@ -60,3 +60,7 @@ steam
 
 # Music production
 lmms
+
+# Terminal internet (RSS, IRC)
+newsboat
+weechat
