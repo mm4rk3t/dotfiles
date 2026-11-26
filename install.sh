@@ -121,7 +121,7 @@ link_dotfiles() {
 
 # The wallpaper collection lives in a separate private repo; only the default
 # wallpaper is in dotfiles. Without access this is skipped and the default is used.
-WALLPAPERS_REPO=https://github.com/mm4rk3t/wallpapers.git
+WALLPAPERS_REPO=git@github.com:mm4rk3t/wallpapers.git
 fetch_wallpapers() {
     local dir="$HOME/Pictures/wallpapers"
     if [[ -d "$dir/.git" ]]; then
