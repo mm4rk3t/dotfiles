@@ -9,6 +9,13 @@
 # file that would be replaced by a symlink is moved to ~/.dotfiles-backup/<ts>/.
 set -euo pipefail
 
+# Run as yourself: the script calls sudo where it needs it. Under sudo, $HOME
+# is /root and every config would be linked into root's home instead.
+if [[ $EUID -eq 0 ]]; then
+    echo "Do not run install.sh as root or with sudo; run it as your user." >&2
+    exit 1
+fi
+
 export PATH="$HOME/.local/bin:$PATH"
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STOW_PACKAGES=(i3 polybar rofi alacritty picom wallust gtk zsh nvim wallpaper claude codewhale autostart bin fonts fontconfig volumeicon applications xfce)
