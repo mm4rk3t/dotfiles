@@ -50,9 +50,12 @@ Each top-level directory is a stow package that mirrors `$HOME`:
 | `bin`       | scripts in `~/.local/bin` (theme-mode, random-wallpaper...) |
 | `fonts`, `fontconfig` | bundled fonts and fontconfig rules          |
 | `volumeicon`, `applications`, `xfce` | tray volume, desktop entries, xfce bits |
+| `newsboat`  | RSS reader config and feed list (`urls`)              |
 
 `system/` holds files that are copied or installed rather than stowed (systemd/udev,
-Codewhale and Claude Code settings, Flameshot defaults, the Metasploit repo).
+Codewhale and Claude Code settings, Flameshot and WeeChat defaults, the Metasploit repo).
+WeeChat's config is copied only when `~/.config/weechat` has none; to save changes back,
+copy every `*.conf` except `sec.conf` (encrypted passwords) into `system/weechat/`.
 
 ## Wallpaper
 
