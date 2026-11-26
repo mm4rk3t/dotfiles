@@ -18,7 +18,7 @@ fi
 
 export PATH="$HOME/.local/bin:$PATH"
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-STOW_PACKAGES=(i3 polybar rofi alacritty picom wallust gtk zsh nvim wallpaper claude codewhale autostart bin fonts fontconfig volumeicon applications xfce)
+STOW_PACKAGES=(i3 polybar rofi alacritty picom wallust gtk zsh nvim wallpaper claude codewhale autostart bin fonts fontconfig volumeicon applications xfce newsboat)
 ENGRAM_VERSION=3.7.2
 CODEWHALE_VERSION=0.10.2
 NOTION_ELECTRON_VERSION=2.5.0
@@ -122,6 +122,12 @@ link_dotfiles() {
     mkdir -p "$HOME/.config/flameshot"
     [[ -e "$HOME/.config/flameshot/flameshot.ini" ]] ||
         sed "s|@HOME@|$HOME|g" "$DOTFILES/system/flameshot/flameshot.ini" > "$HOME/.config/flameshot/flameshot.ini"
+    # WeeChat saves its config by renaming a temp file over it, which would
+    # replace a stow symlink, so it also gets a copy (sec.conf is never tracked).
+    if [[ ! -e "$HOME/.config/weechat/weechat.conf" ]]; then
+        mkdir -p "$HOME/.config/weechat"
+        install -m 600 "$DOTFILES"/system/weechat/*.conf "$HOME/.config/weechat/"
+    fi
     [[ -d "$BACKUP_DIR" ]] && log "Previous files saved in $BACKUP_DIR"
     fc-cache -f "$HOME/.local/share/fonts" >/dev/null
 }

@@ -1,0 +1,4 @@
+# One feed per line; optional "tags" after the URL.
+https://fedoramagazine.org/feed/ "linux"
+https://lwn.net/headlines/rss "linux"
+https://mm4rk3t.dev/rss.xml "personal"
