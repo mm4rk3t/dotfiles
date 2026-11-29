@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Newsboat
+GenericName=RSS Reader
+Comment=Read RSS/Atom feeds in Newsboat (opened in Alacritty)
+TryExec=newsboat
+Exec=alacritty -e newsboat
+Terminal=false
+Type=Application
+Icon=rss
+Categories=Network;News;Feed;
+StartupNotify=false
