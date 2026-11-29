@@ -24,6 +24,9 @@ CODEWHALE_VERSION=0.10.2
 NOTION_ELECTRON_VERSION=2.5.0
 # No checksum file in its releases: pinned hash of Notion_Electron-$NOTION_ELECTRON_VERSION-x86_64.rpm
 NOTION_ELECTRON_SHA256=513e414193e32a0965ea6dec00c7152f434fdadd36fbe19066dd156215a3005d
+HARMONY_VERSION=1.9.8
+# Pinned hash of Harmony_Linux_V$HARMONY_VERSION.AppImage (matches the GitHub release digest)
+HARMONY_SHA256=590b4001f3f972369ee80397d4633f67e7335cdc477b175171c421dac68bf54b
 DEFAULT_WALLPAPER="$HOME/Pictures/wallpapers/pink-clouds.png"
 BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
@@ -212,6 +215,37 @@ install_notion() {
     rm -rf "$tmp"
 }
 
+# Harmony (federated chat, https://mony.lol/download) AppImage into ~/Applications,
+# with a menu entry and icon. Needs fuse/fuse-libs (FUSE 2) from dnf.txt.
+install_harmony() {
+    local app="$HOME/Applications/Harmony.AppImage" stamp="$HOME/Applications/.harmony-version"
+    [[ -x "$app" && "$(cat "$stamp" 2>/dev/null)" == "$HARMONY_VERSION" ]] && return
+    log "Installing Harmony $HARMONY_VERSION"
+    local tmp asset="Harmony_Linux_V${HARMONY_VERSION}.AppImage"
+    tmp="$(mktemp -d)"
+    curl -fsSLo "$tmp/$asset" \
+        "https://github.com/y4my4my4m/harmony/releases/download/v$HARMONY_VERSION/$asset"
+    echo "$HARMONY_SHA256  $tmp/$asset" | sha256sum -c -
+    mkdir -p "$HOME/Applications" "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/256x256/apps"
+    install -m755 "$tmp/$asset" "$app"
+    (cd "$tmp" && "$app" --appimage-extract Harmony.png >/dev/null) &&
+        cp "$tmp/squashfs-root/Harmony.png" "$HOME/.local/share/icons/hicolor/256x256/apps/harmony.png"
+    cat > "$HOME/.local/share/applications/harmony.desktop" <<EOF
+[Desktop Entry]
+Name=Harmony
+Comment=Federated Discord-like chat app
+Exec=$app %U
+Icon=harmony
+StartupWMClass=harmony
+Categories=Network;
+Terminal=false
+Type=Application
+EOF
+    update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+    echo "$HARMONY_VERSION" > "$stamp"
+    rm -rf "$tmp"
+}
+
 install_ai_tools() {
     local tmp
     tmp="$(mktemp -d)"
@@ -287,6 +321,7 @@ configure_ai_tools() {
 install_gtk_theme
 (( INSTALL_PACKAGES )) && install_ai_tools
 (( INSTALL_PACKAGES )) && install_notion
+(( INSTALL_PACKAGES )) && install_harmony
 link_dotfiles
 fetch_wallpapers
 configure_ai_tools
