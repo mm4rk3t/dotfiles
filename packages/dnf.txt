@@ -53,12 +53,6 @@ pavucontrol
 xsettingsd
 gh
 
-# Apps (steam comes from RPM Fusion nonfree, which install.sh enables)
-
-# Music production
-
 # Terminal internet (RSS, IRC)
 newsboat
 weechat
-
-# AppImage support (FUSE 2)
