@@ -18,7 +18,7 @@ for fd in /proc/$$/fd/<3->(N:t); do { exec {fd}>&- } 2>/dev/null; done
 # Wallpaper: the image given as $1 (random-wallpaper), else the last one set
 # (~/.fehbg survives reboots, so login, i3 restart and light/dark switches all
 # keep it), else the default if that file is gone or was never written
-DEFAULT=$HOME/Pictures/wallpapers/ethiopian-manuscripts.jpg
+DEFAULT=$HOME/Pictures/wallpapers/pink-clouds.png
 if [[ -n ${1:-} ]]; then
     WALL=$1
 else

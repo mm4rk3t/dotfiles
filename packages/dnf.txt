@@ -54,17 +54,11 @@ xsettingsd
 gh
 
 # Apps (steam comes from RPM Fusion nonfree, which install.sh enables)
-calibre
-krita
-steam
 
 # Music production
-lmms
 
 # Terminal internet (RSS, IRC)
 newsboat
 weechat
 
 # AppImage support (FUSE 2)
-fuse
-fuse-libs

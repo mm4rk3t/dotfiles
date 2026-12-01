@@ -15,7 +15,6 @@ gaps top 47
 for_window [class="flameshot"] floating enable
 for_window [class="Alacritty" tiling_from="auto"] floating enable
 for_window [class="Thunar"] floating enable, move position center
-for_window [class="^IsoMateric"] floating enable, move position center
 
 # Detect monitor
 exec_always --no-startup-id ~/.config/i3/monitors.sh
@@ -162,16 +161,6 @@ mode "resize" {
 }
 bindsym $mod+r mode "resize"
 
-# Spotify always opens on the music workspace (class is set late, so assign won't work).
-# Only move it: i3 reruns for_window whenever the title changes (every song), so a
-# "workspace $ws10" here would yank you to the music workspace on each track
-for_window [class="Spotify"] move to workspace number $ws9
-# Notion gets its own workspace too (move only, same reason as Spotify)
-for_window [class="notion-electron"] move to workspace number $ws10
-# Slack sets its class before mapping, so assign works (it acts once, when the
-# window opens, so windows moved elsewhere later stay put)
-assign [class="(?i)^slack$"] number $ws1
-
 # Polybar calendar popup: float it where the mouse is (the date in the bar)
 for_window [title="^polybar-calendar$"] floating enable, move position mouse, sticky enable
 
@@ -191,13 +180,7 @@ for_window [class="(?i)^nm-connection-editor$"] floating enable, resize set 720 
 for_window [class="(?i)^nm-applet$"] floating enable, move position center
 for_window [class="(?i)^blueman-"] floating enable, resize set 720 480, move position center
 for_window [class="(?i)pavucontrol"] floating enable, resize set 720 480, move position center
-# 1Password: main window and Quick Access (X11 class com.onepassword.OnePassword)
-for_window [class="(?i)onepassword|1password"] floating enable, move position center
-for_window [class="(?i)onepassword|1password" title="^(?!Quick Access)"] resize set 1000 720, move position center
-# Bitwarden (X11 class bitwarden)
-for_window [class="^bitwarden$"] floating enable, resize set 1000 720, move position center
 
-# Steam: the main window tiles; friends list, chats and small dialogs float.
-# Float only, no move: i3 reruns for_window on title changes (chat titles change)
-for_window [class="^steam$" title="^Friends List$"] floating enable, resize set 360 700
-for_window [class="^steam$" title=" - Chat$|^Steam Settings$|^Steam - News|^Steam Guard|^Screenshot Uploader"] floating enable
+# Machine- or user-specific rules (app workspaces, extra floats...): any
+# ~/.config/i3/config.d/*.conf is loaded here; none is fine.
+include ~/.config/i3/config.d/*.conf
