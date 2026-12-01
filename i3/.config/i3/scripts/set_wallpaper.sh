@@ -89,27 +89,6 @@ if [[ -n ${THEME_SWITCH:-} ]]; then
         pkill -x volumeicon
         setsid -f "$HOME/.local/bin/volumeicon-themed" >/dev/null 2>&1 </dev/null
     fi
-    # Notion Electron picks tray.png from icons/{dark,light} only at launch.
-    # SIGKILL: SIGTERM/INT/HUP all make Electron crash (SIGILL + core dump)
-    # halfway through shutdown anyway, and its only clean quit is the tray
-    # menu. Tabs survive: they're written to config.json as they change.
-    if pgrep -x notion-electron >/dev/null; then
-        # Hidden in the tray = not managed by i3 (a window on another
-        # workspace still is), so check the i3 tree, not X visibility
-        hidden=1
-        i3-msg -t get_tree | grep -q '"class":"notion-electron"' && hidden=
-        # A Notion started a few seconds ago (e.g. by the previous theme
-        # switch) may not have mapped its window yet: don't send it to the tray
-        (( $(ps -o etimes= -p "$(pgrep -o -x notion-electron)") < 20 )) && hidden=
-        pkill -KILL -x notion-electron
-        for _ in $(seq 50); do pgrep -x notion-electron >/dev/null || break; sleep 0.1; done
-        if [[ -n $hidden ]]; then
-            # Was in the tray: come back in the tray only
-            setsid -f "/opt/Notion Electron/notion-electron" --disable-backgrounding-occluded-windows \
-                --hide-on-startup >/dev/null 2>&1 </dev/null
-        else
-            # Window was open: via the desktop entry, same flags as from rofi
-            setsid -f gtk-launch notion-electron >/dev/null 2>&1 </dev/null
-        fi
-    fi
+    # Your own per-app restarts: every executable in ~/.config/i3/theme-switch.d
+    for hook in ~/.config/i3/theme-switch.d/*(N-*); do "$hook"; done
 fi
