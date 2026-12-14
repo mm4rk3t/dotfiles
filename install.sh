@@ -119,6 +119,11 @@ link_dotfiles() {
         mkdir -p "$HOME/.config/weechat"
         install -m 600 "$DOTFILES"/system/weechat/*.conf "$HOME/.config/weechat/"
     fi
+    # Fedora's imsettings (/etc/X11/xinit/xinitrc.d/50-xinput.sh) resets
+    # XMODIFIERS/GTK_IM_MODULE/QT_IM_MODULE at login, after ~/.xprofile, to
+    # "none" unless the user xinputrc picks an input method. Pick ibus.
+    mkdir -p "$HOME/.config/imsettings"
+    ln -sfn /etc/X11/xinit/xinput.d/ibus.conf "$HOME/.config/imsettings/xinputrc"
     [[ -d "$BACKUP_DIR" ]] && log "Previous files saved in $BACKUP_DIR"
     fc-cache -f "$HOME/.local/share/fonts" >/dev/null
 }
