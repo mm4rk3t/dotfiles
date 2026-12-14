@@ -2,7 +2,8 @@
 # Input method switcher for polybar and i3.
 # EN, LA and RU are xkb groups of one keymap (us,latam,ru), so i3 keeps
 # matching bindings by the us group whichever is active; ibus only
-# provides Japanese (Mozc), typed on the us group. ibus must not touch
+# provides Japanese (Mozc, engine mozc-on: starts in hiragana; mozc-jp
+# starts in direct input), typed on the us group. ibus must not touch
 # the keymap; init sets that up.
 #   ime.sh        -> print short label of the current input
 #   ime.sh next   -> switch to the next input in the cycle
@@ -29,11 +30,11 @@ PY
 }
 
 current() {
-  [ "$(ibus engine 2>/dev/null)" = mozc-jp ] && echo 3 || xkbgroup
+  [ "$(ibus engine 2>/dev/null)" = mozc-on ] && echo 3 || xkbgroup
 }
 
 set_input() {
-  if [ "$1" = 3 ]; then xkbgroup 0; ibus engine mozc-jp
+  if [ "$1" = 3 ]; then xkbgroup 0; ibus engine mozc-on
   else ibus engine xkb:us::eng; xkbgroup "$1"; fi
 }
 
@@ -42,8 +43,8 @@ case "$1" in
     setxkbmap -layout "$layouts"
     g=org.freedesktop.ibus.general
     gsettings set $g use-system-keyboard-layout true
-    gsettings set $g preload-engines "['xkb:us::eng', 'mozc-jp']"
-    gsettings set $g engines-order "['xkb:us::eng', 'mozc-jp']" ;;
+    gsettings set $g preload-engines "['xkb:us::eng', 'mozc-on']"
+    gsettings set $g engines-order "['xkb:us::eng', 'mozc-on']" ;;
   next) set_input $(( ($(current) + 1) % 4 )) ;;
   prev) set_input $(( ($(current) + 3) % 4 )) ;;
   *)    i=$(current) || { echo "$icon --"; exit 0; }; echo "$icon ${labels[$i]}" ;;
