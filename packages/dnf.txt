@@ -21,6 +21,8 @@ udiskie
 brightnessctl
 pulseaudio-utils
 lxappearance
+ibus
+ibus-mozc
 
 # Terminal & editor
 alacritty
