@@ -10,7 +10,8 @@
 #   ime.sh prev   -> switch to the previous one
 #   ime.sh init   -> load the keymap and ibus settings (session start)
 layouts=us,latam,ru
-labels=(EN LA RU JA)
+labels=(EN LA RU JA)  # indexed by input id: 0-2 xkb groups, 3 Mozc
+order=(1 0 3 2)       # cycle order: LA -> EN -> JA -> RU
 icon=$'\U000F030C'
 
 # Get (no arg) or lock (arg) the active xkb group, via libX11.
@@ -38,6 +39,14 @@ set_input() {
   else ibus engine xkb:us::eng; xkbgroup "$1"; fi
 }
 
+# Move $1 steps (+1/-1) along the cycle order from the current input.
+step() {
+  local c i
+  c=$(current) || return
+  for i in "${!order[@]}"; do [ "${order[i]}" = "$c" ] && break; done
+  set_input "${order[(i + $1 + 4) % 4]}"
+}
+
 case "$1" in
   init)
     setxkbmap -layout "$layouts"
@@ -45,7 +54,7 @@ case "$1" in
     gsettings set $g use-system-keyboard-layout true
     gsettings set $g preload-engines "['xkb:us::eng', 'mozc-on']"
     gsettings set $g engines-order "['xkb:us::eng', 'mozc-on']" ;;
-  next) set_input $(( ($(current) + 1) % 4 )) ;;
-  prev) set_input $(( ($(current) + 3) % 4 )) ;;
+  next) step 1 ;;
+  prev) step -1 ;;
   *)    i=$(current) || { echo "$icon --"; exit 0; }; echo "$icon ${labels[$i]}" ;;
 esac
