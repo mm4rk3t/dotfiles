@@ -35,8 +35,9 @@ exec --no-startup-id xss-lock --transfer-sleep-lock -- ~/.config/i3/scripts/lock
 exec --no-startup-id xset s off s noblank -dpms
 # USB/removable drives: tray icon to mount, unmount and eject
 exec --no-startup-id udiskie --tray --notify
-# Input method daemon (Japanese via Mozc; env vars in ~/.xprofile)
-exec --no-startup-id ibus-daemon -drx
+# Input methods: EN/LA/RU as xkb groups, JA via ibus Mozc ($mod+i cycles;
+# env vars in ~/.xprofile)
+exec --no-startup-id sh -c "~/.config/polybar/scripts/ime.sh init; exec ibus-daemon -drx"
 bindsym $mod+i exec --no-startup-id ~/.config/polybar/scripts/ime.sh next
 # Volume tray icon. Started here, not from autostart: at login it raced the tray
 # (stalonetray) and audio devices and died silently. Wait for stalonetray (up to
