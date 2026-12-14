@@ -19,7 +19,7 @@ fi
 export PATH="$HOME/.local/bin:$PATH"
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STOW_PACKAGES=(i3 polybar rofi alacritty picom wallust gtk zsh nvim wallpaper autostart bin fonts fontconfig volumeicon applications xfce newsboat)
-DEFAULT_WALLPAPER="$HOME/Pictures/wallpapers/pink-clouds.png"
+DEFAULT_WALLPAPER="$HOME/Pictures/wallpapers/moonlit-road.jpg"
 BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
 INSTALL_PACKAGES=1
