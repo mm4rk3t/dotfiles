@@ -22,9 +22,9 @@ Then log out and choose i3 at the login screen.
 2. Installs oh-my-zsh and sets zsh as the login shell.
 3. Unpacks the GTK theme from `assets/` into `~/.local/share/themes`.
 4. Symlinks every config into `$HOME` with GNU stow. Existing files are moved to `~/.dotfiles-backup/<timestamp>/` first.
-5. Runs wallust on the default wallpaper to generate the color files.
+5. Sets the default wallpaper (`moonlit-road.jpg`) on a fresh install and runs wallust on it to generate the color files. Re-runs keep the wallpaper you picked last.
 
-Use `./install.sh --no-packages` to only relink configs and regenerate colors.
+Use `./install.sh --no-packages` to only relink configs and regenerate colors, and `./install.sh --reset-wallpaper` to switch back to the default wallpaper (for example after it changes in the repo). The flags can be combined.
 
 ## Layout
 
