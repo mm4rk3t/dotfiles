@@ -41,7 +41,7 @@ Each top-level directory is a stow package that mirrors `$HOME`:
 | `gtk`       | GTK 2/3 theme settings                                |
 | `zsh`       | `.zshrc`                                              |
 | `nvim`      | Neovim config (lazy.nvim + neopywal)                  |
-| `wallpaper` | the default wallpaper (`pink-clouds.png`)             |
+| `wallpaper` | the default wallpaper (`moonlit-road.jpg`)            |
 | `autostart` | XDG autostart entries                                 |
 | `bin`       | scripts in `~/.local/bin` (theme-mode, random-wallpaper...) |
 | `fonts`, `fontconfig` | bundled fonts and fontconfig rules          |
@@ -58,7 +58,7 @@ copy every `*.conf` except `sec.conf` (encrypted passwords) into `system/weechat
 
 `i3/.config/i3/scripts/set_wallpaper.sh` reapplies the last wallpaper (read from `~/.fehbg`) on every login and i3 restart, together with a fresh wallust palette; `DEFAULT` in that script is the fallback when there is none. `random-wallpaper` picks any other image under `~/Pictures/wallpapers` and it stays until the next change. `set_wallpaper.sh <image>` applies a specific one.
 
-Only the default wallpaper (`pink-clouds.png`) is tracked here. Drop your own images
+Only the default wallpaper (`moonlit-road.jpg`) and `pink-clouds.png` are tracked here. Drop your own images
 into `~/Pictures/wallpapers` and `random-wallpaper` will pick them up.
 
 The LightDM login screen follows along: `sync-lightdm` (sudo, run once by `install.sh`) points the greeter at `/usr/share/backgrounds/dotfiles-wallpaper.png` and `/usr/share/themes/Material-Black-Wallust` and leaves both owned by you, so `set_wallpaper.sh` updates the image and accent there on every change without sudo.
