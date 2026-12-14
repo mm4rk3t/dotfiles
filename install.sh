@@ -4,6 +4,10 @@
 #   git clone git@github.com:mm4rk3t/dotfiles.git ~/dotfiles
 #   ~/dotfiles/install.sh              # everything
 #   ~/dotfiles/install.sh --no-packages  # only link configs + regenerate colors
+#   ~/dotfiles/install.sh --reset-wallpaper  # also go back to the default wallpaper
+#
+# A fresh install sets the default wallpaper. Re-runs keep the one you picked
+# last (~/.fehbg) unless --reset-wallpaper is given.
 #
 # Safe to re-run: packages already installed are skipped, and any existing
 # file that would be replaced by a symlink is moved to ~/.dotfiles-backup/<ts>/.
@@ -23,7 +27,14 @@ DEFAULT_WALLPAPER="$HOME/Pictures/wallpapers/moonlit-road.jpg"
 BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
 INSTALL_PACKAGES=1
-[[ "${1:-}" == "--no-packages" ]] && INSTALL_PACKAGES=0
+RESET_WALLPAPER=0
+for arg in "$@"; do
+    case "$arg" in
+        --no-packages) INSTALL_PACKAGES=0 ;;
+        --reset-wallpaper) RESET_WALLPAPER=1 ;;
+        *) echo "Unknown option: $arg (use --no-packages, --reset-wallpaper)" >&2; exit 1 ;;
+    esac
+done
 
 log() { printf '\033[1;31m==>\033[0m %s\n' "$*"; }
 
@@ -152,16 +163,42 @@ set_theme() {
     "$DOTFILES/bin/.local/bin/theme-mode" apply
 }
 
+# The wallpaper set_wallpaper.sh restores at login is the one in ~/.fehbg.
+# Point it at the default on a fresh install or with --reset-wallpaper;
+# otherwise keep the user's last pick. WALLPAPER is what colors and the login
+# screen are built from below.
+choose_wallpaper() {
+    local current
+    current="$(sed -n "s/.*'\(.*\)'.*/\1/p" "$HOME/.fehbg" 2>/dev/null | tail -1 || true)"
+    if (( RESET_WALLPAPER )) || [[ ! -f "$current" ]]; then
+        log "Setting the default wallpaper ($(basename "$DEFAULT_WALLPAPER"))"
+        printf "#!/bin/sh\nfeh --no-fehbg --bg-fill '%s' \n" "$DEFAULT_WALLPAPER" > "$HOME/.fehbg"
+        chmod +x "$HOME/.fehbg"
+        WALLPAPER="$DEFAULT_WALLPAPER"
+    else
+        log "Keeping the current wallpaper ($(basename "$current")); --reset-wallpaper picks the default"
+        WALLPAPER="$current"
+    fi
+}
+
 sync_login_screen() {
     log "Matching the LightDM login screen to the desktop"
-    "$DOTFILES/bin/.local/bin/sync-lightdm" "$DEFAULT_WALLPAPER"
+    "$DOTFILES/bin/.local/bin/sync-lightdm" "$WALLPAPER"
 }
 
 generate_colors() {
-    log "Generating colors from the default wallpaper with wallust"
+    log "Generating colors from the wallpaper with wallust"
     mkdir -p "$HOME/Pictures/sc" "$HOME/.cache/wallust"
-    "$HOME/.cargo/bin/wallust" run -s -p "$("$DOTFILES/bin/.local/bin/theme-mode")16" "$DEFAULT_WALLPAPER"
+    "$HOME/.cargo/bin/wallust" run -s -p "$("$DOTFILES/bin/.local/bin/theme-mode")16" "$WALLPAPER"
     chmod +x "$HOME/.config/i3/scripts/lock.sh"
+}
+
+# Inside a running i3 session, show the change now instead of at next login
+apply_wallpaper_now() {
+    if [[ -n "${DISPLAY:-}" ]] && i3-msg -t get_version >/dev/null 2>&1; then
+        log "Applying the wallpaper to the running session"
+        "$HOME/.config/i3/scripts/set_wallpaper.sh" "$WALLPAPER" >/dev/null
+    fi
 }
 
 (( INSTALL_PACKAGES )) && install_packages
@@ -169,8 +206,10 @@ install_gtk_theme
 link_dotfiles
 install_udev_rules
 enable_user_services
+choose_wallpaper
 generate_colors
 set_theme
 sync_login_screen
+apply_wallpaper_now
 
 log "Done. Log out and pick i3 at the login screen (or press \$mod+Shift+r if already in i3)."
