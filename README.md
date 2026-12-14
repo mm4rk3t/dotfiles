@@ -48,6 +48,10 @@ Each top-level directory is a stow package that mirrors `$HOME`:
 | `volumeicon`, `applications`, `xfce` | tray volume, desktop entries, xfce bits |
 | `newsboat`  | RSS reader config (the default feed list is in `system/newsboat/`) |
 
+Input methods: `install.sh` points `~/.config/imsettings/xinputrc` at ibus, so Fedora's
+imsettings exports `XMODIFIERS=@im=ibus` and the GTK/Qt IM modules at login. Without it,
+ibus runs but terminals like Alacritty never receive Japanese (Mozc) input.
+
 `system/` holds files that are copied or installed rather than stowed (systemd/udev,
 Flameshot, WeeChat and newsboat defaults). The newsboat feed list is copied only when
 `~/.config/newsboat/urls` doesn't exist, so your own list is never overwritten.
