@@ -1,18 +1,50 @@
 #!/usr/bin/env bash
-# Input method (ibus engine) for polybar.
-#   ime.sh        -> print short label of the current engine
-#   ime.sh next   -> switch to the next engine in the cycle
+# Input method switcher for polybar and i3.
+# EN, LA and RU are xkb groups of one keymap (us,latam,ru), so i3 keeps
+# matching bindings by the us group whichever is active; ibus only
+# provides Japanese (Mozc), typed on the us group. ibus must not touch
+# the keymap; init sets that up.
+#   ime.sh        -> print short label of the current input
+#   ime.sh next   -> switch to the next input in the cycle
 #   ime.sh prev   -> switch to the previous one
-engines=(xkb:us::eng xkb:latam::spa xkb:ru::rus mozc-jp)
+#   ime.sh init   -> load the keymap and ibus settings (session start)
+layouts=us,latam,ru
 labels=(EN LA RU JA)
 icon=$'\U000F030C'
 
-cur=$(ibus engine 2>/dev/null) || { echo "$icon --"; exit 0; }
-idx=0
-for i in "${!engines[@]}"; do [ "${engines[$i]}" = "$cur" ] && idx=$i; done
+# Get (no arg) or lock (arg) the active xkb group, via libX11.
+xkbgroup() {
+  python3 -I - "$@" <<'PY'
+import ctypes, sys
+x = ctypes.CDLL("libX11.so.6")
+x.XOpenDisplay.restype = ctypes.c_void_p
+d = x.XOpenDisplay(None)
+if not d: sys.exit(1)
+if len(sys.argv) > 1:
+    x.XkbLockGroup(ctypes.c_void_p(d), 0x100, int(sys.argv[1])); x.XFlush(ctypes.c_void_p(d))
+else:
+    st = (ctypes.c_ubyte * 32)()  # XkbStateRec, group is the first byte
+    x.XkbGetState(ctypes.c_void_p(d), 0x100, st); print(st[0])
+PY
+}
+
+current() {
+  [ "$(ibus engine 2>/dev/null)" = mozc-jp ] && echo 3 || xkbgroup
+}
+
+set_input() {
+  if [ "$1" = 3 ]; then xkbgroup 0; ibus engine mozc-jp
+  else ibus engine xkb:us::eng; xkbgroup "$1"; fi
+}
 
 case "$1" in
-  next) ibus engine "${engines[$(( (idx + 1) % ${#engines[@]} ))]}" ;;
-  prev) ibus engine "${engines[$(( (idx - 1 + ${#engines[@]}) % ${#engines[@]} ))]}" ;;
-  *)    echo "$icon ${labels[$idx]}" ;;
+  init)
+    setxkbmap -layout "$layouts"
+    g=org.freedesktop.ibus.general
+    gsettings set $g use-system-keyboard-layout true
+    gsettings set $g preload-engines "['xkb:us::eng', 'mozc-jp']"
+    gsettings set $g engines-order "['xkb:us::eng', 'mozc-jp']" ;;
+  next) set_input $(( ($(current) + 1) % 4 )) ;;
+  prev) set_input $(( ($(current) + 3) % 4 )) ;;
+  *)    i=$(current) || { echo "$icon --"; exit 0; }; echo "$icon ${labels[$i]}" ;;
 esac
