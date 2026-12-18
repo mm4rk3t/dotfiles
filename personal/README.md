@@ -31,6 +31,22 @@ software). It:
    Without access it keeps only the default wallpaper.
 6. Runs `sync-repos` (see [Personal repos](#personal-repos)).
 
+## Machines set up before the merge
+
+A machine that still has `~/personal/config/dotfiles-private` (or a `~/dotfiles`
+from before the history rewrite of 2026-12-18) is synced with:
+
+```sh
+git -C ~/dotfiles fetch origin
+bash <(git -C ~/dotfiles show origin/main:personal/migrate-from-private.sh) --dry-run  # show what it would do
+bash <(git -C ~/dotfiles show origin/main:personal/migrate-from-private.sh)
+```
+
+It moves `~/dotfiles` and the rewritten `~/personal` repos onto GitHub's history,
+relinks the personal layer from here, runs `install.sh --personal` and deletes
+the old private clone. A repo with uncommitted changes or commits that are not on
+GitHub is left alone and reported.
+
 ## Layout
 
 | Package        | What it holds                                                    |
