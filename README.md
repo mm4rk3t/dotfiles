@@ -18,7 +18,7 @@ Then log out and choose i3 at the login screen.
 
 `install.sh` is safe to re-run. It:
 
-1. Installs the packages in `packages/dnf.txt`, the COPR packages in `packages/copr.txt` (i3lock-color) and the cargo crates in `packages/cargo.txt` (wallust). `xset` is among the dnf packages: the i3 config runs `xset s off s noblank -dpms` at login so the screen never blanks, turns off or locks on idle (it still locks on suspend).
+1. Installs the packages in `packages/dnf.txt`, the COPR packages in `packages/copr.txt` (i3lock-color) and the cargo crates in `packages/cargo.txt` (wallust), and the AppImages in `packages/appimage.txt` (T3 Code) into `~/Applications`, each linked as a command in `~/.local/bin`. `xset` is among the dnf packages: the i3 config runs `xset s off s noblank -dpms` at login so the screen never blanks, turns off or locks on idle (it still locks on suspend).
 2. Installs oh-my-zsh and sets zsh as the login shell.
 3. Unpacks the GTK theme from `assets/` into `~/.local/share/themes`.
 4. Symlinks every config into `$HOME` with GNU stow. Existing files are moved to `~/.dotfiles-backup/<timestamp>/` first.
@@ -87,4 +87,4 @@ autostart entries in `~/.config/autostart/`, and your feed list in
 ## Adding things
 
 - New config: copy it into the matching package (or a new one), add new packages to `STOW_PACKAGES` in `install.sh`, then run `./install.sh --no-packages`.
-- New program: add it to `packages/dnf.txt`.
+- New program: add it to `packages/dnf.txt` (or `packages/appimage.txt` for an AppImage, with a desktop entry in `applications/`).
