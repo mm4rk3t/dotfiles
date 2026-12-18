@@ -87,6 +87,25 @@ install_packages() {
     fi
 }
 
+# AppImages live in ~/Applications; ~/.local/bin/<name> points at each one so
+# the tracked desktop entries can use a plain Exec= instead of a home path.
+# Re-runs keep the file you have; delete it to fetch the latest release.
+install_appimages() {
+    log "Installing AppImages"
+    mkdir -p "$HOME/Applications" "$HOME/.local/bin"
+    local name file url
+    while read -r name file url; do
+        if [[ ! -e "$HOME/Applications/$file" ]]; then
+            curl -fL --progress-bar -o "$HOME/Applications/$file.part" "$url"
+            chmod +x "$HOME/Applications/$file.part"
+            mv "$HOME/Applications/$file.part" "$HOME/Applications/$file"
+        else
+            echo "$file already installed"
+        fi
+        ln -sfn "$HOME/Applications/$file" "$HOME/.local/bin/$name"
+    done < <(read_list "$DOTFILES/packages/appimage.txt")
+}
+
 install_gtk_theme() {
     log "Installing GTK theme Material-Black-Blueberry"
     mkdir -p "$HOME/.local/share/themes"
@@ -202,6 +221,7 @@ apply_wallpaper_now() {
 }
 
 (( INSTALL_PACKAGES )) && install_packages
+(( INSTALL_PACKAGES )) && install_appimages
 install_gtk_theme
 link_dotfiles
 install_udev_rules
