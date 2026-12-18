@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Clone the repos in packages/repos.txt into ~/personal/<category>/<name>,
+# fast-forward the ones already there, and regenerate the VS Code workspace
+# ~/personal/personal.code-workspace.
+#
+# Repos with local changes are left alone, and a repo you cannot access is
+# skipped. Folders under ~/personal that are not in the list (or not git repos)
+# are kept and still added to the workspace.
+
+set -u
+
+# The list lives in the repo this script comes from (~/dotfiles/personal), found
+# through the stow symlink; ~/dotfiles is only added to the workspace.
+REPO="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../.." && pwd)"
+LIST="$REPO/packages/repos.txt"
+DOTFILES="$HOME/dotfiles"
+ROOT="${PERSONAL_DIR:-$HOME/personal}"
+
+log() { printf '\033[1;31m==>\033[0m %s\n' "$*"; }
+
+[[ -f $LIST ]] || { echo "No repo list at $LIST" >&2; exit 1; }
+
+while read -r category repo; do
+    dir="$ROOT/$category/${repo#*/}"
+    if [[ -d $dir/.git ]]; then
+        if [[ -n $(git -C "$dir" status --porcelain --untracked-files=no) ]]; then
+            log "$category/${repo#*/}: local changes, not pulling"
+        elif git -C "$dir" rev-parse -q --verify '@{u}' >/dev/null; then
+            git -C "$dir" pull -q --ff-only || log "$category/${repo#*/}: could not fast-forward"
+        fi
+    elif [[ -e $dir ]]; then
+        log "$dir exists and is not a git repo, skipping"
+    else
+        log "Cloning $repo into $category/"
+        mkdir -p "$ROOT/$category"
+        GIT_TERMINAL_PROMPT=0 git clone -q "git@github.com:$repo.git" "$dir" ||
+            log "No access to $repo, skipping"
+    fi
+done < <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$LIST")
+
+# Workspace: every folder at ~/personal/<category>/<name>, plus ~/dotfiles.
+python3 - "$ROOT" "$DOTFILES" <<'PY'
+import json, os, sys
+root, dotfiles = sys.argv[1], sys.argv[2]
+order = ["web", "gfx", "games", "apps", "security", "config", "archive"]
+cats = sorted((c for c in os.listdir(root) if os.path.isdir(os.path.join(root, c)) and not c.startswith(".")),
+              key=lambda c: (order.index(c) if c in order else len(order), c.lower()))
+folders = []
+for cat in cats:
+    if cat == "config" and os.path.isdir(dotfiles):
+        folders.append({"name": "config/dotfiles", "path": os.path.relpath(dotfiles, root)})
+    for name in sorted(os.listdir(os.path.join(root, cat)), key=str.lower):
+        if os.path.isdir(os.path.join(root, cat, name)) and not name.startswith("."):
+            folders.append({"name": f"{cat}/{name}", "path": f"{cat}/{name}"})
+path = os.path.join(root, "personal.code-workspace")
+# Keep settings added by hand (or by VS Code) to the existing workspace.
+try:
+    with open(path) as f:
+        settings = json.load(f).get("settings", {})
+except (OSError, ValueError):
+    settings = {}
+settings.setdefault("files.exclude", {})["**/build"] = True
+settings["git.autoRepositoryDetection"] = "subFolders"
+settings["git.openRepositoryInParentFolders"] = "never"
+ws = {"folders": folders, "settings": settings}
+with open(path, "w") as f:
+    json.dump(ws, f, indent=2)
+    f.write("\n")
+PY
+log "Workspace written to $ROOT/personal.code-workspace"

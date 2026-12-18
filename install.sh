@@ -5,6 +5,7 @@
 #   ~/dotfiles/install.sh              # everything
 #   ~/dotfiles/install.sh --no-packages  # only link configs + regenerate colors
 #   ~/dotfiles/install.sh --reset-wallpaper  # also go back to the default wallpaper
+#   ~/dotfiles/install.sh --personal     # also my personal layer (personal/install.sh)
 #
 # A fresh install sets the default wallpaper. Re-runs keep the one you picked
 # last (~/.fehbg) unless --reset-wallpaper is given.
@@ -28,11 +29,13 @@ BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
 INSTALL_PACKAGES=1
 RESET_WALLPAPER=0
+PERSONAL=0
 for arg in "$@"; do
     case "$arg" in
         --no-packages) INSTALL_PACKAGES=0 ;;
         --reset-wallpaper) RESET_WALLPAPER=1 ;;
-        *) echo "Unknown option: $arg (use --no-packages, --reset-wallpaper)" >&2; exit 1 ;;
+        --personal) PERSONAL=1 ;;
+        *) echo "Unknown option: $arg (use --no-packages, --reset-wallpaper, --personal)" >&2; exit 1 ;;
     esac
 done
 
@@ -231,5 +234,12 @@ generate_colors
 set_theme
 sync_login_screen
 apply_wallpaper_now
+
+# Opt-in: apps, AI agents and repos that only make sense on my own machines
+if (( PERSONAL )); then
+    personal_args=()
+    (( INSTALL_PACKAGES )) || personal_args+=(--no-packages)
+    "$DOTFILES/personal/install.sh" "${personal_args[@]}"
+fi
 
 log "Done. Log out and pick i3 at the login screen (or press \$mod+Shift+r if already in i3)."

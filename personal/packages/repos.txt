@@ -1,0 +1,18 @@
+# Personal GitHub repos, cloned by sync-repos into ~/personal/<category>/<name>: category, owner/repo
+# dotfiles (~/dotfiles) and wallpapers (~/Pictures/wallpapers) are not here: install.sh handles them.
+web       mm4rk3t/mm4rk3t
+web       mm4rk3t/mm4rk3t.dev
+web       mm4rk3t/mm4rk3t.nekoweb.org
+web       mm4rk3t/mm4rk3t.itch.io
+gfx       mm4rk3t/IsoMateric
+gfx       mm4rk3t/graphics
+gfx       mm4rk3t/FuckIt
+games     mm4rk3t/ThroughTheEyesOfTheDamned
+apps      mm4rk3t/p2padga
+apps      mm4rk3t/annyatator
+security  mm4rk3t/writeups
+archive   mm4rk3t/tools
+archive   mm4rk3t/mmarkex
+archive   mm4rk3t/cpp
+archive   mm4rk3t/personalWebsite
+archive   mm4rk3t/mm4rk3t.xyz
