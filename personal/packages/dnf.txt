@@ -1,0 +1,9 @@
+# Personal Fedora packages, on top of the public dotfiles' packages/dnf.txt.
+# steam comes from RPM Fusion nonfree, which install.sh enables.
+steam
+calibre
+krita
+lmms
+# FUSE 2, for the Harmony AppImage
+fuse
+fuse-libs
