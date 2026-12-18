@@ -1,0 +1,3 @@
+# AppImages installed into ~/Applications, linked as ~/.local/bin/<command>.
+# <command>  <file in ~/Applications>  <download URL>
+t3code  T3-Code.AppImage  https://github.com/pingdotgg/t3code/releases/latest/download/T3-Code-x86_64.AppImage
