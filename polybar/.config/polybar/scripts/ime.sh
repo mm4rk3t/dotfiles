@@ -53,7 +53,14 @@ case "$1" in
     g=org.freedesktop.ibus.general
     gsettings set $g use-system-keyboard-layout true
     gsettings set $g preload-engines "['xkb:us::eng', 'mozc-on']"
-    gsettings set $g engines-order "['xkb:us::eng', 'mozc-on']" ;;
+    gsettings set $g engines-order "['xkb:us::eng', 'mozc-on']"
+    # $mod+i is the only input switch: drop every ibus hotkey
+    for k in triggers trigger next-engine next-engine-in-menu prev-engine \
+             previous-engine enable-unconditional disable-unconditional; do
+      gsettings set $g.hotkey $k "@as []"
+    done
+    gsettings set org.freedesktop.ibus.panel.emoji hotkey "@as []"
+    gsettings set org.freedesktop.ibus.panel.emoji unicode-hotkey "@as []" ;;
   next) step 1 ;;
   prev) step -1 ;;
   *)    i=$(current) || { echo "$icon --"; exit 0; }; echo "$icon ${labels[$i]}" ;;
